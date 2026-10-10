@@ -13,6 +13,8 @@ def generate_icons():
         import cairosvg
         from PIL import Image
         from io import BytesIO
+import utils.transport
+import utils.session
     except ImportError as e:
         print(f"Error: Required module not installed: {e.name}")
         print("Install with: pip install cairosvg pillow")
