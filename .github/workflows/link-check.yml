@@ -8,10 +8,24 @@ on:
 jobs:
   linkcheck:
     runs-on: ubuntu-latest
+    env:
+      LINK_INPUTS: >-
+        README.md DEVELOPMENT.md DEPLOYMENT.md CONTRIBUTING.md
+        packages/indexer/README.md SECURITY.md
+        'docs/**/*.md' '.github/**/*.md'
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-      - name: Run lychee link checker
+      - name: Check relative links
         uses: lycheeverse/lychee-action@2b973e86fc7b1f6b36a93795fe2c9c6ae1118621 # v1.10.0
         with:
-          args: "--no-progress --exclude 'mailto|github.com/.*#' README.md DEVELOPMENT.md DEPLOYMENT.md CONTRIBUTING.md packages/indexer/README.md"
-          # The workflow will fail if any broken links are found.
+          fail: true
+          args: --no-progress --offline ${{ env.LINK_INPUTS }}
+      - name: Report external links
+        uses: lycheeverse/lychee-action@2b973e86fc7b1f6b36a93795fe2c9c6ae1118621 # v1.10.0
+        with:
+          # Keep external failures advisory as before. HTTP status cannot
+          # confirm a GitHub heading fragment, and no dev server runs in CI.
+          fail: false
+          args: >-
+            --no-progress --exclude-loopback --exclude 'mailto|^https?://github\.com/.*#'
+            ${{ env.LINK_INPUTS }}
